@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+/* ===== Design tokens – Nội Thất Nhựa Đài Loan Huy Hoa (nâu · vàng · đen) ===== */
+@theme {
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+
+  --color-brown: #7b4a2d;
+  --color-brown-light: #9c6644;
+  --color-espresso: #3e2417;
+  --color-yellow: #ffc43d;
+  --color-yellow-hover: #ffd365;
+  --color-yellow-soft: #ffe8a3;
+  --color-ink: #141414;
+  --color-cream: #fff9f0;
+  --color-beige: #f4eadf;
+  --color-body: #5c4a3f;
+  --color-line: #eadccb;
+  --color-zalo: #0068ff;
+
+  --radius-card: 1rem;
+  --radius-xl2: 1.5rem;
+
+  --shadow-card: 0 4px 20px -6px rgb(62 36 23 / 0.15);
+  --shadow-card-hover: 0 14px 34px -10px rgb(62 36 23 / 0.28);
+
+  --animate-pulse-ring: pulse-ring 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  @keyframes pulse-ring {
+    0% {
+      box-shadow: 0 0 0 0 rgb(255 196 61 / 0.6);
+    }
+    70% {
+      box-shadow: 0 0 0 14px rgb(255 196 61 / 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgb(255 196 61 / 0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-cream text-body antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-ink font-extrabold tracking-tight;
+  }
+  ::selection {
+    @apply bg-yellow text-ink;
+  }
+}
+
+@utility container-site {
+  @apply mx-auto w-full max-w-[1240px] px-4 md:px-6;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
