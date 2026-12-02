@@ -16,7 +16,9 @@ import { PolicyView, pageMeta } from "@/components/site/views/PolicyView";
 
 export async function generateStaticParams() {
   const slugs = await getAllSlugs();
-  return slugs.map((slug) => ({ slug }));
+  // Cache Components bắt buộc ít nhất 1 tham số. Database còn trống (deploy lần đầu) thì dùng
+  // một slug giữ chỗ – không khớp dữ liệu nào nên trang đó trả 404.
+  return slugs.length ? slugs.map((slug) => ({ slug })) : [{ slug: "__placeholder__" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
