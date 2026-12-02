@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Sao lưu hằng ngày (chạy bằng root qua cron – xem /etc/cron.d/huyhoa-backup):
 #   - Database: pg_dump riêng schema "huyhoa" từ container Postgres của Supabase
-#   - Ảnh upload: nén thư mục /var/www/huyhoa/uploads
+#   - Ảnh upload: nén thư mục /www/wwwroot/huyhoa/uploads
 #   - Giữ 14 bản gần nhất
 # Khôi phục database:
 #   docker exec -i <container-db> pg_restore -U postgres -d postgres --clean --if-exists -n huyhoa < db-XXXX.dump
 set -euo pipefail
 
-BASE=/var/www/huyhoa
-OUT="$BASE/backups"
+BASE=/www/wwwroot/huyhoa
+OUT=/www/backup/huyhoa
 KEEP_DAYS=14
 SCHEMA=huyhoa
 DB_CONTAINER="${DB_CONTAINER:-sbshared-db}"   # tên container Postgres của Supabase trên VPS

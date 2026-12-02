@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Deploy website Huy Hoa (chạy bằng user huyhoa):
-#   sudo -u huyhoa bash /var/www/huyhoa/repo/deploy/deploy.sh [nhánh]     (mặc định: main)
+#   sudo -u huyhoa bash /www/wwwroot/huyhoa/repo/deploy/deploy.sh [nhánh]     (mặc định: main)
 #
 # Cách làm "không gián đoạn":
 #   1. Lấy code mới vào một thư mục release riêng (releases/<thời-gian>)
@@ -10,7 +10,7 @@
 set -euo pipefail
 
 BRANCH="${1:-main}"
-BASE=/var/www/huyhoa
+BASE=/www/wwwroot/huyhoa
 REPO="$BASE/repo"
 RELEASES="$BASE/releases"
 KEEP=2

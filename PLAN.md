@@ -37,7 +37,7 @@ Mô hình: website giới thiệu sản phẩm. **Không có giỏ hàng.** Khá
 - **Không thêm `huyhoa` vào "Exposed schemas"** của Supabase API. Như vậy bảng của khách không lộ ra ngoài qua REST, và không cần cấu hình RLS.
 - Role `huyhoa_app` chỉ có quyền trên schema `huyhoa`, không đụng tới dữ liệu của các dự án khác trên cùng Supabase.
 - Bảng tạo bằng `prisma migrate`, không tạo tay trong Studio, để code và database luôn khớp nhau. Studio chỉ dùng để xem và sửa dữ liệu.
-- Ảnh upload lưu trên **ổ cứng VPS** (`/var/www/huyhoa/uploads`), Nginx phục vụ trực tiếp. Database chỉ lưu đường dẫn ảnh.
+- Ảnh upload lưu trên **ổ cứng VPS** (`/www/wwwroot/huyhoa/uploads`), Nginx phục vụ trực tiếp. Database chỉ lưu đường dẫn ảnh.
 
 ---
 
@@ -170,7 +170,7 @@ User        id, email, passwordHash, name
 noithatdailoan.com/
 ├─ prisma/            schema.prisma, seed.ts
 ├─ public/            logo, icon, ảnh tĩnh
-├─ uploads/           ảnh upload lúc dev (production: /var/www/huyhoa/uploads, không đưa vào git)
+├─ uploads/           ảnh upload lúc dev (production: /www/wwwroot/huyhoa/uploads, không đưa vào git)
 ├─ src/
 │  ├─ app/
 │  │  ├─ (site)/      các trang công khai + [slug]/page.tsx

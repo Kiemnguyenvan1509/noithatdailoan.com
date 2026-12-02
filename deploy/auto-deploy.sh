@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Được webhook.mjs gọi sau mỗi lần push lên main (chạy bằng user huyhoa). Có thể chạy tay:
-#   sudo -u huyhoa bash /var/www/huyhoa/app/deploy/auto-deploy.sh
+#   sudo -u huyhoa bash /www/wwwroot/huyhoa/app/deploy/auto-deploy.sh
 #
 # - Khoá: chỉ một lần deploy chạy tại một thời điểm; push dồn dập thì các lần sau chờ.
 # - Sau khi chờ, nếu commit mới nhất của main đã được deploy rồi thì bỏ qua
@@ -8,7 +8,7 @@
 set -euo pipefail
 
 BRANCH="${1:-main}"
-BASE=/var/www/huyhoa
+BASE=/www/wwwroot/huyhoa
 REPO="$BASE/repo"
 
 echo

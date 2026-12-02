@@ -6,13 +6,13 @@
 # Việc script làm:
 #   - Cài Node.js 22, PM2, Nginx, Certbot, Git (không đụng tới Docker/Supabase đang chạy)
 #   - Tạo user hệ thống "huyhoa" chạy web (không dùng root)
-#   - Tạo thư mục /var/www/huyhoa/{repo,releases,shared,uploads,logs,backups}
+#   - Tạo thư mục /www/wwwroot/huyhoa/{repo,releases,shared,uploads,logs,backups}
 #   - Tạo SSH deploy key để VPS kéo code từ GitHub (repo private)
 #   - Bật PM2 tự khởi động cùng VPS
 set -euo pipefail
 
 APP_USER=huyhoa
-BASE=/var/www/huyhoa
+BASE=/www/wwwroot/huyhoa
 NODE_MAJOR=22
 
 if [[ $EUID -ne 0 ]]; then echo "Hãy chạy bằng root: sudo bash $0"; exit 1; fi

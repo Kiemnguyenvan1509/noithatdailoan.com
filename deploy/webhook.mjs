@@ -1,13 +1,13 @@
 // Nhận webhook "push" từ GitHub và tự deploy nhánh main.
 //   Nginx: location = /__deploy  →  http://127.0.0.1:3006
-//   Bí mật: WEBHOOK_SECRET trong /var/www/huyhoa/shared/.env (giống ô "Secret" trên GitHub)
+//   Bí mật: WEBHOOK_SECRET trong /www/wwwroot/huyhoa/shared/.env (giống ô "Secret" trên GitHub)
 // Chỉ dùng thư viện có sẵn của Node, chạy bằng PM2 (app "huyhoa-webhook") dưới user huyhoa.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { spawn } from "node:child_process";
 import { openSync } from "node:fs";
 import http from "node:http";
 
-const BASE = "/var/www/huyhoa";
+const BASE = "/www/wwwroot/huyhoa";
 const PORT = 3006;
 const BRANCH = "main";
 const MAX_BODY = 1024 * 1024;

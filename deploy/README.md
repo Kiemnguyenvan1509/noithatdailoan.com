@@ -9,16 +9,16 @@
 > - Database: `DATABASE_URL` qua pooler **6643** (transaction), `DIRECT_URL` qua **5442** (session, cho migration), tenant `sbshared`.
 > - Sao lưu: `/usr/local/bin/huyhoa-backup`, cron `/etc/cron.d/huyhoa-backup` (2:30 sáng).
 > - **Khi có tên miền:** thêm site trong aaPanel (Website → Add site → kiểu Proxy tới `http://127.0.0.1:3005`) hoặc sửa `server_name` trong file trên, xin SSL bằng nút SSL của aaPanel, rồi đổi `NEXT_PUBLIC_SITE_URL`/`SITE_NOINDEX` trong `shared/.env` và chạy lại `deploy.sh`.
-> - **Deploy các lần sau:** tự động – **push lên `main` là web tự cập nhật** (webhook, xem dưới). Chạy tay khi cần: `sudo -u huyhoa bash /var/www/huyhoa/app/deploy/auto-deploy.sh`
+> - **Deploy các lần sau:** tự động – **push lên `main` là web tự cập nhật** (webhook, xem dưới). Chạy tay khi cần: `sudo -u huyhoa bash /www/wwwroot/huyhoa/app/deploy/auto-deploy.sh`
 > - **Webhook tự deploy:** GitHub → `http://<tên-site>/__deploy` → Nginx → `deploy/webhook.mjs` (PM2 app `huyhoa-webhook`, 127.0.0.1:3006) → `deploy/auto-deploy.sh` → `deploy.sh`.
->   Kiểm tra chữ ký bằng `WEBHOOK_SECRET` trong `shared/.env`, chỉ deploy khi push lên `main`, có khoá chống chạy chồng. Log: `/var/www/huyhoa/logs/deploy.log`.
+>   Kiểm tra chữ ký bằng `WEBHOOK_SECRET` trong `shared/.env`, chỉ deploy khi push lên `main`, có khoá chống chạy chồng. Log: `/www/wwwroot/huyhoa/logs/deploy.log`.
 >   Khi đổi sang tên miền: thêm `location = /__deploy` (có sẵn trong `nginx/huyhoa.conf`) vào site mới và sửa Payload URL ở GitHub → Settings → Webhooks.
 
 Website chạy trên cùng VPS với Supabase self-host:
 
 ```
 Internet ──HTTPS──▶ Nginx (80/443)
-                      ├─ /uploads/*  → đọc thẳng /var/www/huyhoa/uploads
+                      ├─ /uploads/*  → đọc thẳng /www/wwwroot/huyhoa/uploads
                       └─ còn lại     → Next.js (PM2, 127.0.0.1:3005)
                                          └─ Postgres Supabase qua pooler 127.0.0.1:5442 (schema huyhoa)
 ```
@@ -27,13 +27,13 @@ Thư mục trên VPS:
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `/var/www/huyhoa/repo` | bản clone Git (chỉ để lấy code) |
-| `/var/www/huyhoa/releases/<thời-gian>-<commit>` | mỗi lần deploy là một bản build riêng (giữ 2 bản) |
-| `/var/www/huyhoa/app` | link tới release đang chạy |
-| `/var/www/huyhoa/shared/.env` | biến môi trường production |
-| `/var/www/huyhoa/uploads` | ảnh upload (không nằm trong release, không mất khi deploy) |
-| `/var/www/huyhoa/backups` | sao lưu hằng ngày (14 ngày) |
-| `/var/www/huyhoa/logs` | log web và log sao lưu |
+| `/www/wwwroot/huyhoa/repo` | bản clone Git (chỉ để lấy code) |
+| `/www/wwwroot/huyhoa/releases/<thời-gian>-<commit>` | mỗi lần deploy là một bản build riêng (giữ 2 bản) |
+| `/www/wwwroot/huyhoa/app` | link tới release đang chạy |
+| `/www/wwwroot/huyhoa/shared/.env` | biến môi trường production |
+| `/www/wwwroot/huyhoa/uploads` | ảnh upload (không nằm trong release, không mất khi deploy) |
+| `/www/backup/huyhoa` | sao lưu hằng ngày (14 ngày) |
+| `/www/wwwroot/huyhoa/logs` | log web và log sao lưu |
 
 ---
 
@@ -61,14 +61,14 @@ GitHub → repo `noithatdailoan.com` → **Settings → Deploy keys → Add depl
 
 ### 3. Clone code
 ```bash
-sudo -u huyhoa git clone git@github.com:Kiemnguyenvan1509/noithatdailoan.com.git /var/www/huyhoa/repo
+sudo -u huyhoa git clone git@github.com:Kiemnguyenvan1509/noithatdailoan.com.git /www/wwwroot/huyhoa/repo
 ```
 
 ### 4. Tạo file môi trường production
 ```bash
-sudo -u huyhoa cp /var/www/huyhoa/repo/deploy/env.production.example /var/www/huyhoa/shared/.env
-sudo -u huyhoa nano /var/www/huyhoa/shared/.env
-sudo chmod 600 /var/www/huyhoa/shared/.env
+sudo -u huyhoa cp /www/wwwroot/huyhoa/repo/deploy/env.production.example /www/wwwroot/huyhoa/shared/.env
+sudo -u huyhoa nano /www/wwwroot/huyhoa/shared/.env
+sudo chmod 600 /www/wwwroot/huyhoa/shared/.env
 ```
 Điền:
 - `TENANT_ID`: xem `POOLER_TENANT_ID` trong file `.env` của Supabase (thư mục docker của Supabase).
@@ -81,16 +81,16 @@ sudo chmod 600 /var/www/huyhoa/shared/.env
 
 ```bash
 # 5a. Deploy lần 1: tạo bảng trong schema huyhoa (database còn trống)
-sudo -u huyhoa bash /var/www/huyhoa/repo/deploy/deploy.sh main
+sudo -u huyhoa bash /www/wwwroot/huyhoa/repo/deploy/deploy.sh main
 
 # 5b. Nạp dữ liệu
-cd /var/www/huyhoa/app
+cd /www/wwwroot/huyhoa/app
 sudo -u huyhoa npm run db:seed                       # danh mục, sản phẩm, bài viết, trang, cài đặt
-sudo -u huyhoa npx tsx scripts/import-images.ts      # tải ~240 ảnh từ web cũ → /var/www/huyhoa/uploads
+sudo -u huyhoa npx tsx scripts/import-images.ts      # tải ~240 ảnh từ web cũ → /www/wwwroot/huyhoa/uploads
 sudo -u huyhoa npx tsx scripts/create-admin.ts email-cua-khach@gmail.com   # hỏi mật khẩu, gõ không hiện
 
 # 5c. Deploy lần 2 (BẮT BUỘC): build lại để các trang dựng sẵn có dữ liệu
-sudo -u huyhoa bash /var/www/huyhoa/repo/deploy/deploy.sh main
+sudo -u huyhoa bash /www/wwwroot/huyhoa/repo/deploy/deploy.sh main
 ```
 
 Kiểm tra nhanh trên VPS:
@@ -99,14 +99,14 @@ curl -I http://127.0.0.1:3005/
 ```
 
 ### 6S. Chạy thử bằng IP (chưa có tên miền)
-Trong `/var/www/huyhoa/shared/.env` phải có `NEXT_PUBLIC_SITE_URL="http://157.10.200.113"` và `SITE_NOINDEX="true"` (đã có sẵn trong file mẫu).
+Trong `/www/wwwroot/huyhoa/shared/.env` phải có `NEXT_PUBLIC_SITE_URL="http://157.10.200.113"` và `SITE_NOINDEX="true"` (đã có sẵn trong file mẫu).
 
 ```bash
 # Tắt trang mặc định của Nginx (nếu nó không phục vụ site nào khác của bạn)
 ls /etc/nginx/sites-enabled/
 sudo rm -f /etc/nginx/sites-enabled/default
 
-sudo cp /var/www/huyhoa/app/deploy/nginx/huyhoa-staging-ip.conf /etc/nginx/sites-available/huyhoa.conf
+sudo cp /www/wwwroot/huyhoa/app/deploy/nginx/huyhoa-staging-ip.conf /etc/nginx/sites-available/huyhoa.conf
 sudo ln -sf /etc/nginx/sites-available/huyhoa.conf /etc/nginx/sites-enabled/huyhoa.conf
 sudo nginx -t && sudo systemctl reload nginx
 ```
@@ -121,7 +121,7 @@ Sao lưu (bước 9) nên bật ngay từ giai đoạn chạy thử, vì khách 
 
 ## Gắn tên miền (khi đã mua)
 
-Trong `/var/www/huyhoa/shared/.env` đổi:
+Trong `/www/wwwroot/huyhoa/shared/.env` đổi:
 ```
 NEXT_PUBLIC_SITE_URL="https://ten-mien-cua-ban.com"
 SITE_NOINDEX="false"
@@ -130,7 +130,7 @@ Nếu tên miền **không phải** `noithatnhuadailoan.com`, thay tên miền t
 
 ### 6. Nginx (HTTP tạm) + chứng chỉ HTTPS
 ```bash
-sudo cp /var/www/huyhoa/app/deploy/nginx/huyhoa-http-only.conf /etc/nginx/sites-available/huyhoa.conf
+sudo cp /www/wwwroot/huyhoa/app/deploy/nginx/huyhoa-http-only.conf /etc/nginx/sites-available/huyhoa.conf
 sudo ln -sf /etc/nginx/sites-available/huyhoa.conf /etc/nginx/sites-enabled/huyhoa.conf
 sudo nginx -t && sudo systemctl reload nginx
 ```
@@ -151,10 +151,10 @@ dig +short noithatnhuadailoan.com
 ### 8. Cấp HTTPS, bật cấu hình đầy đủ, deploy lại
 ```bash
 sudo certbot certonly --webroot -w /var/www/certbot -d noithatnhuadailoan.com -d www.noithatnhuadailoan.com --agree-tos -m EMAIL_CUA_BAN --no-eff-email
-sudo cp /var/www/huyhoa/app/deploy/nginx/huyhoa.conf /etc/nginx/sites-available/huyhoa.conf
+sudo cp /www/wwwroot/huyhoa/app/deploy/nginx/huyhoa.conf /etc/nginx/sites-available/huyhoa.conf
 sudo nginx -t && sudo systemctl reload nginx
 # Build lại để sitemap, canonical, ảnh chia sẻ dùng địa chỉ https mới
-sudo -u huyhoa bash /var/www/huyhoa/repo/deploy/deploy.sh main
+sudo -u huyhoa bash /www/wwwroot/huyhoa/repo/deploy/deploy.sh main
 ```
 Sau đó đổi mật khẩu admin (Tài khoản → Đổi mật khẩu).
 
@@ -166,7 +166,7 @@ echo -e '#!/bin/sh\nsystemctl reload nginx' | sudo tee /etc/letsencrypt/renewal-
 ### 9. Sao lưu hằng ngày
 Script đã được cài ở bước 1 (`/usr/local/bin/huyhoa-backup`, chạy 2:30 sáng). Chạy thử một lần:
 ```bash
-sudo /usr/local/bin/huyhoa-backup && ls -lh /var/www/huyhoa/backups
+sudo /usr/local/bin/huyhoa-backup && ls -lh /www/backup/huyhoa
 ```
 > Nên tải bản sao lưu về máy khác định kỳ (ví dụ mỗi tuần) – sao lưu nằm cùng VPS sẽ mất nếu VPS hỏng.
 
@@ -180,7 +180,7 @@ sudo /usr/local/bin/huyhoa-backup && ls -lh /var/www/huyhoa/backups
 ## Deploy các lần sau
 Sau khi push code lên GitHub:
 ```bash
-sudo -u huyhoa bash /var/www/huyhoa/repo/deploy/deploy.sh main
+sudo -u huyhoa bash /www/wwwroot/huyhoa/repo/deploy/deploy.sh main
 ```
 Web cũ vẫn chạy trong lúc build; chỉ chuyển sang bản mới khi build xong. Nếu bản mới không chạy được, script tự quay lại bản trước.
 
@@ -189,15 +189,15 @@ Web cũ vẫn chạy trong lúc build; chỉ chuyển sang bản mới khi build
 sudo -u huyhoa pm2 status            # tình trạng
 sudo -u huyhoa pm2 logs huyhoa       # xem log
 sudo -u huyhoa pm2 reload huyhoa     # khởi động lại không gián đoạn
-sudo tail -f /var/www/huyhoa/logs/backup.log
+sudo tail -f /www/wwwroot/huyhoa/logs/backup.log
 ```
 
 ## Khôi phục từ bản sao lưu
 ```bash
 # Database (ghi đè schema huyhoa)
-docker exec -i sbshared-db pg_restore -U postgres -d postgres --clean --if-exists -n huyhoa < /var/www/huyhoa/backups/db-YYYYMMDD-HHMM.dump
+docker exec -i sbshared-db pg_restore -U postgres -d postgres --clean --if-exists -n huyhoa < /www/backup/huyhoa/db-YYYYMMDD-HHMM.dump
 # Ảnh
-sudo tar -xzf /var/www/huyhoa/backups/uploads-YYYYMMDD-HHMM.tar.gz -C /var/www/huyhoa
+sudo tar -xzf /www/backup/huyhoa/uploads-YYYYMMDD-HHMM.tar.gz -C /www/wwwroot/huyhoa
 sudo -u huyhoa pm2 reload huyhoa
 ```
 
