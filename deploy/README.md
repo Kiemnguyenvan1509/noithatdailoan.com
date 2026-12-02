@@ -1,5 +1,16 @@
 # Triển khai website lên VPS
 
+> ## ⚠️ VPS hiện tại dùng aaPanel (đang chạy 5 site khác)
+> Đã triển khai thực tế ngày 02/12/2026 theo cách **dùng chung Nginx của aaPanel** – KHÔNG chạy `setup-server.sh` (script đó cài Nginx/Certbot riêng, sẽ tranh cổng 80/443 với aaPanel).
+> - Node 22, PM2, Git: dùng bản có sẵn trên VPS. User `huyhoa`, thư mục, deploy key: đã tạo tay.
+> - Nginx: file riêng `/www/server/panel/vhost/nginx/huyhoa.sslip.conf` (tạo từ `nginx/huyhoa-staging-ip.conf`, `server_name huyhoa.157.10.200.113.sslip.io`).
+>   Kiểm tra/reload: `/www/server/nginx/sbin/nginx -t -c /www/server/nginx/conf/nginx.conf && /www/server/nginx/sbin/nginx -s reload -c /www/server/nginx/conf/nginx.conf`
+> - IP `157.10.200.113` thuộc site miratylia.com (tự chuyển hướng) → bản chạy thử dùng tên tạm **http://huyhoa.157.10.200.113.sslip.io**.
+> - Database: `DATABASE_URL` qua pooler **6643** (transaction), `DIRECT_URL` qua **5442** (session, cho migration), tenant `sbshared`.
+> - Sao lưu: `/usr/local/bin/huyhoa-backup`, cron `/etc/cron.d/huyhoa-backup` (2:30 sáng).
+> - **Khi có tên miền:** thêm site trong aaPanel (Website → Add site → kiểu Proxy tới `http://127.0.0.1:3005`) hoặc sửa `server_name` trong file trên, xin SSL bằng nút SSL của aaPanel, rồi đổi `NEXT_PUBLIC_SITE_URL`/`SITE_NOINDEX` trong `shared/.env` và chạy lại `deploy.sh`.
+> - **Deploy các lần sau:** `cd /var/www/huyhoa && sudo -u huyhoa git -C repo fetch -q origin && sudo -u huyhoa git -C repo checkout -q -f --detach origin/main && sudo -u huyhoa bash repo/deploy/deploy.sh main`
+
 Website chạy trên cùng VPS với Supabase self-host:
 
 ```
