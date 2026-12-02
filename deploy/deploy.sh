@@ -27,7 +27,8 @@ COMMIT=$(git -C "$REPO" rev-parse --short HEAD)
 REL="$RELEASES/$(date +%Y%m%d-%H%M%S)-$COMMIT"
 echo "==> Tạo release $REL"
 mkdir -p "$REL"
-rsync -a --delete --exclude .git --exclude node_modules --exclude .next --exclude uploads "$REPO/" "$REL/"
+# Dấu "/" đầu: chỉ loại thư mục ở gốc dự án (không loại nhầm src/app/uploads)
+rsync -a --delete --exclude /.git --exclude /node_modules --exclude /.next --exclude /uploads "$REPO/" "$REL/"
 ln -sfn "$BASE/shared/.env" "$REL/.env"
 
 cd "$REL"
