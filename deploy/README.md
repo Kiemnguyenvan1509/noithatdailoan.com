@@ -9,7 +9,10 @@
 > - Database: `DATABASE_URL` qua pooler **6643** (transaction), `DIRECT_URL` qua **5442** (session, cho migration), tenant `sbshared`.
 > - Sao lưu: `/usr/local/bin/huyhoa-backup`, cron `/etc/cron.d/huyhoa-backup` (2:30 sáng).
 > - **Khi có tên miền:** thêm site trong aaPanel (Website → Add site → kiểu Proxy tới `http://127.0.0.1:3005`) hoặc sửa `server_name` trong file trên, xin SSL bằng nút SSL của aaPanel, rồi đổi `NEXT_PUBLIC_SITE_URL`/`SITE_NOINDEX` trong `shared/.env` và chạy lại `deploy.sh`.
-> - **Deploy các lần sau:** `cd /var/www/huyhoa && sudo -u huyhoa git -C repo fetch -q origin && sudo -u huyhoa git -C repo checkout -q -f --detach origin/main && sudo -u huyhoa bash repo/deploy/deploy.sh main`
+> - **Deploy các lần sau:** tự động – **push lên `main` là web tự cập nhật** (webhook, xem dưới). Chạy tay khi cần: `sudo -u huyhoa bash /var/www/huyhoa/app/deploy/auto-deploy.sh`
+> - **Webhook tự deploy:** GitHub → `http://<tên-site>/__deploy` → Nginx → `deploy/webhook.mjs` (PM2 app `huyhoa-webhook`, 127.0.0.1:3006) → `deploy/auto-deploy.sh` → `deploy.sh`.
+>   Kiểm tra chữ ký bằng `WEBHOOK_SECRET` trong `shared/.env`, chỉ deploy khi push lên `main`, có khoá chống chạy chồng. Log: `/var/www/huyhoa/logs/deploy.log`.
+>   Khi đổi sang tên miền: thêm `location = /__deploy` (có sẵn trong `nginx/huyhoa.conf`) vào site mới và sửa Payload URL ở GitHub → Settings → Webhooks.
 
 Website chạy trên cùng VPS với Supabase self-host:
 

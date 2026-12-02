@@ -20,5 +20,19 @@ module.exports = {
       error_file: "/var/www/huyhoa/logs/error.log",
       time: true,
     },
+    {
+      // Nhận webhook GitHub → tự deploy khi push lên main (xem deploy/webhook.mjs)
+      //   pm2 start /var/www/huyhoa/app/deploy/ecosystem.config.cjs --only huyhoa-webhook
+      name: "huyhoa-webhook",
+      cwd: "/var/www/huyhoa",
+      script: "/var/www/huyhoa/app/deploy/webhook.mjs",
+      instances: 1,
+      exec_mode: "fork",
+      max_memory_restart: "100M",
+      env: { TZ: "Asia/Ho_Chi_Minh" },
+      out_file: "/var/www/huyhoa/logs/webhook.log",
+      error_file: "/var/www/huyhoa/logs/webhook.log",
+      time: true,
+    },
   ],
 };
