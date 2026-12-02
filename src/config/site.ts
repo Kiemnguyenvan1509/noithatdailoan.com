@@ -21,7 +21,13 @@ export const site = {
     "Nội thất nhựa Đài Loan Huy Hoa đồng hành cùng bạn trên mọi chặng đường, từ lên ý tưởng đến thi công hoàn thiện.",
 } as const;
 
-export const zaloUrl = `https://zalo.me/${site.zalo}`;
+/**
+ * Bản chạy thử (staging, vd. http://IP): đặt SITE_NOINDEX=true để Google KHÔNG lập chỉ mục.
+ * Bỏ biến này (hoặc để false) khi chạy chính thức trên tên miền thật.
+ */
+export const noIndex = process.env.SITE_NOINDEX === "true";
+
+export const zaloUrl =`https://zalo.me/${site.zalo}`;
 export const telUrl = (phone: string = site.hotline) => `tel:${phone}`;
 
 export type NavChild = { label: string; href: string };

@@ -1,7 +1,5 @@
 import Link from "next/link";
-import { Phone } from "lucide-react";
-import { telUrl, zaloUrl } from "@/config/site";
-import { ZaloIcon } from "./icons";
+import { CardContactButtons } from "@/components/site/CardContactButtons";
 import { SmartImage } from "./SmartImage";
 
 export type ProductCardData = {
@@ -48,23 +46,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           </div>
         )}
         <p className="mt-2 text-[15px] font-extrabold text-brown">Liên hệ</p>
-        <div className="mt-auto flex items-center gap-2 pt-4">
-          <a
-            href={zaloUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-yellow text-sm font-bold text-ink transition hover:bg-yellow-hover"
-          >
-            <ZaloIcon className="size-5 text-zalo" /> Liên hệ Zalo
-          </a>
-          <a
-            href={telUrl()}
-            aria-label="Gọi điện"
-            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink text-white transition hover:bg-espresso"
-          >
-            <Phone className="size-4" />
-          </a>
-        </div>
+        <CardContactButtons />
       </div>
     </article>
   );

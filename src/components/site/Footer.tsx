@@ -1,10 +1,13 @@
+import { getContact } from "@/lib/settings";
+import { formatPhone, telHref } from "@/lib/contact";
 import Link from "next/link";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
-import { policyLinks, site, telUrl } from "@/config/site";
+import { policyLinks, site } from "@/config/site";
 import { FacebookIcon } from "@/components/ui/icons";
 import { Logo } from "./Logo";
 
-export function Footer() {
+export async function Footer() {
+  const c = await getContact();
   return (
     <footer className="bg-ink pb-20 text-[14px] text-beige/75 lg:pb-0">
       <div className="container-site grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.3fr_1.2fr_0.9fr_1.1fr]">
@@ -17,28 +20,28 @@ export function Footer() {
           <h3 className="mb-4 text-base text-yellow">Liên hệ</h3>
           <ul className="space-y-3">
             <li className="flex gap-2.5">
-              <MapPin className="mt-0.5 size-4 shrink-0 text-yellow" /> {site.address}
+              <MapPin className="mt-0.5 size-4 shrink-0 text-yellow" /> {c.address}
             </li>
             <li className="flex gap-2.5">
               <Phone className="mt-0.5 size-4 shrink-0 text-yellow" />
               <span>
-                <a href={telUrl(site.hotline)} className="hover:text-yellow">
-                  {site.hotlineDisplay}
+                <a href={telHref(c.hotline)} className="hover:text-yellow">
+                  {formatPhone(c.hotline)}
                 </a>{" "}
                 –{" "}
-                <a href={telUrl(site.hotline2)} className="hover:text-yellow">
-                  {site.hotline2Display}
+                <a href={telHref(c.hotline2)} className="hover:text-yellow">
+                  {formatPhone(c.hotline2)}
                 </a>
               </span>
             </li>
             <li className="flex gap-2.5">
               <Mail className="mt-0.5 size-4 shrink-0 text-yellow" />
-              <a href={`mailto:${site.email}`} className="hover:text-yellow">
-                {site.email}
+              <a href={`mailto:${c.email}`} className="hover:text-yellow">
+                {c.email}
               </a>
             </li>
             <li className="flex gap-2.5">
-              <Clock className="mt-0.5 size-4 shrink-0 text-yellow" /> {site.workingHours}
+              <Clock className="mt-0.5 size-4 shrink-0 text-yellow" /> {c.workingHours}
             </li>
           </ul>
         </div>
@@ -59,7 +62,7 @@ export function Footer() {
         <div>
           <h3 className="mb-4 text-base text-yellow">Kết nối với Huy Hoa</h3>
           <a
-            href={site.facebook}
+            href={c.facebook}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-3 rounded-xl bg-espresso p-4 transition hover:bg-brown"
@@ -73,7 +76,7 @@ export function Footer() {
             </span>
           </a>
           <a
-            href={site.mapUrl}
+            href={c.mapUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-3 flex items-center gap-2 text-sm font-semibold text-yellow hover:underline"

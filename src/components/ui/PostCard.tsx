@@ -12,7 +12,7 @@ export type PostCardData = {
 };
 
 export function formatDate(d: Date | string) {
-  return new Date(d).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
+  return new Date(d).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
 }
 
 export function PostCard({ post, variant = "default" }: { post: PostCardData; variant?: "default" | "featured" | "compact" }) {

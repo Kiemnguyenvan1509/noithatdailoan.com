@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
-import { site } from "@/config/site";
+import { noIndex, site } from "@/config/site";
 import "./globals.css";
 
 const beVietnam = Be_Vietnam_Pro({
   variable: "--font-be-vietnam",
   subsets: ["vietnamese", "latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  // Chỉ tải các độ đậm thật sự dùng nhiều (mỗi độ đậm là 1 file font)
+  weight: ["400", "600", "700", "800"],
   display: "swap",
 });
 
@@ -17,11 +18,18 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description: site.description,
+  applicationName: site.name,
+  keywords: ["tủ nhựa Đài Loan", "nội thất nhựa", "tủ quần áo nhựa", "tủ bếp nhựa", "tủ nhựa Bà Rịa", "Huy Hoa"],
   openGraph: {
     type: "website",
     locale: "vi_VN",
     siteName: site.name,
+    images: [{ url: "/images/og-default.jpg", width: 1200, height: 630, alt: site.name }],
   },
+  twitter: { card: "summary_large_image" },
+  formatDetection: { telephone: false }, // tự xử lý link gọi điện, tránh iOS tự đổi số thành link
+  // Bản chạy thử (SITE_NOINDEX=true): mọi trang có thẻ noindex
+  ...(noIndex ? { robots: { index: false, follow: false } } : {}),
 };
 
 export const viewport: Viewport = {

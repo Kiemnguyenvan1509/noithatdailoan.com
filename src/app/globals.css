@@ -66,3 +66,49 @@
     display: none;
   }
 }
+
+/* Nội dung HTML (bài viết, chính sách, mô tả sản phẩm) */
+@layer components {
+  .prose-content {
+    @apply text-[16px] leading-[1.8] text-body;
+  }
+  .prose-content > * + * {
+    @apply mt-4;
+  }
+  .prose-content > :first-child {
+    @apply mt-0;
+  }
+  .prose-content h2 {
+    @apply mt-10 text-2xl leading-snug text-ink;
+  }
+  .prose-content h3 {
+    @apply mt-8 text-xl leading-snug text-ink;
+  }
+  .prose-content h4 {
+    @apply mt-6 text-lg text-ink;
+  }
+  .prose-content strong {
+    @apply font-bold text-ink;
+  }
+  .prose-content a {
+    @apply font-semibold text-brown underline decoration-yellow decoration-2 underline-offset-2 hover:text-espresso;
+  }
+  .prose-content ul {
+    @apply list-disc space-y-2 pl-6 marker:text-yellow;
+  }
+  .prose-content ol {
+    @apply list-decimal space-y-2 pl-6 marker:font-bold marker:text-brown;
+  }
+  .prose-content li > p {
+    @apply m-0;
+  }
+  .prose-content img {
+    @apply my-6 h-auto w-full rounded-card;
+  }
+  .prose-content hr {
+    @apply my-8 border-line;
+  }
+  .prose-content blockquote {
+    @apply rounded-r-xl border-l-4 border-yellow bg-yellow-soft/40 px-5 py-3 italic;
+  }
+}

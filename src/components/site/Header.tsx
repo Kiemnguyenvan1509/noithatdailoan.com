@@ -4,12 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, Menu, Phone, Search, X } from "lucide-react";
-import { mainNav, productMenu, site, telUrl, zaloUrl } from "@/config/site";
+import { mainNav, productMenu } from "@/config/site";
+import { formatPhone, telHref, zaloHref } from "@/lib/contact";
+import { useContact } from "./ContactContext";
 import { cn } from "@/lib/cn";
 import { ZaloIcon } from "@/components/ui/icons";
 import { Logo } from "./Logo";
 
 export function Header() {
+  const c = useContact();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -79,13 +82,13 @@ export function Header() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2 md:gap-3">
-          <a
+          <Link
             href="/tim-kiem"
             aria-label="Tìm kiếm"
             className="hidden size-10 items-center justify-center rounded-full text-ink hover:bg-beige lg:flex 2xl:hidden"
           >
             <Search className="size-5" />
-          </a>
+          </Link>
           <form action="/tim-kiem" className="relative hidden 2xl:block" role="search">
             <input
               name="q"
@@ -98,13 +101,13 @@ export function Header() {
             </button>
           </form>
           <a
-            href={telUrl()}
+            href={telHref(c.hotline)}
             className="hidden items-center gap-1.5 text-sm font-bold whitespace-nowrap text-brown hover:text-espresso xl:flex"
           >
-            <Phone className="size-4" /> {site.hotlineDisplay}
+            <Phone className="size-4" /> {formatPhone(c.hotline)}
           </a>
           <a
-            href={zaloUrl}
+            href={zaloHref(c.zalo)}
             target="_blank"
             rel="noopener noreferrer"
             className="hidden h-10 items-center gap-2 rounded-full bg-yellow px-4 text-sm font-bold whitespace-nowrap text-ink transition hover:bg-yellow-hover sm:flex"
@@ -192,6 +195,7 @@ function MobileMenu({
   onClose: () => void;
   isActive: (href: string) => boolean;
 }) {
+  const c = useContact();
   const [expanded, setExpanded] = useState<string | null>("/san-pham");
   return (
     <div className={cn("fixed inset-0 z-50 lg:hidden", open ? "visible" : "invisible")} aria-hidden={!open}>
@@ -261,7 +265,7 @@ function MobileMenu({
         </nav>
         <div className="space-y-2 border-t border-white/10 p-5">
           <a
-            href={zaloUrl}
+            href={zaloHref(c.zalo)}
             target="_blank"
             rel="noopener noreferrer"
             className="flex h-12 items-center justify-center gap-2 rounded-full bg-yellow font-bold text-ink"
@@ -269,10 +273,10 @@ function MobileMenu({
             <ZaloIcon className="size-5 text-zalo" /> Chat Zalo đặt hàng
           </a>
           <a
-            href={telUrl()}
+            href={telHref(c.hotline)}
             className="flex h-12 items-center justify-center gap-2 rounded-full border border-white/30 font-semibold"
           >
-            <Phone className="size-4" /> {site.hotlineDisplay}
+            <Phone className="size-4" /> {formatPhone(c.hotline)}
           </a>
         </div>
       </aside>
