@@ -28,8 +28,9 @@ function validSignature(body, header) {
 
 function startDeploy(commit) {
   const log = openSync(`${BASE}/logs/deploy.log`, "a");
-  // Tách hẳn khỏi tiến trình này: webhook có khởi động lại thì deploy vẫn chạy tiếp
-  const child = spawn("bash", [`${BASE}/app/deploy/auto-deploy.sh`, BRANCH, commit], {
+  // setsid -f: tách hẳn khỏi cây tiến trình của webhook – deploy.sh khởi động lại webhook ở cuối
+  // (PM2 dừng cả tiến trình con) mà không làm dừng chính lần deploy đó
+  const child = spawn("setsid", ["-f", "bash", `${BASE}/app/deploy/auto-deploy.sh`, BRANCH, commit], {
     detached: true,
     stdio: ["ignore", log, log],
   });
@@ -70,7 +71,13 @@ http
 
       const commit = String(payload.after ?? "").slice(0, 40);
       console.log(`${new Date().toISOString()} push ${BRANCH} ${commit} → deploy`);
-      startDeploy(commit);
+      try {
+        startDeploy(commit);
+      } catch (err) {
+        // Vd. logs/deploy.log thuộc root (chạy tay bằng root) → huyhoa không ghi được
+        console.error("Không chạy được deploy:", err);
+        return send(res, 500, `Không chạy được deploy: ${err.code ?? err.message}`);
+      }
       send(res, 202, `Đang deploy ${commit.slice(0, 7)} (xem ${BASE}/logs/deploy.log)`);
     });
   })

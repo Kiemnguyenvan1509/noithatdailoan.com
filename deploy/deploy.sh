@@ -75,4 +75,9 @@ ls -1dt "$RELEASES"/*/ | tail -n +$((KEEP + 1)) | while read -r old; do
   [[ "$(readlink -f "$old")" == "$(readlink -f "$BASE/app")" ]] || rm -rf "$old"
 done
 
+# Webhook chạy file trong release đang dùng → khởi động lại để nhận code mới
+if pm2 describe huyhoa-webhook >/dev/null 2>&1; then
+  pm2 restart huyhoa-webhook >/dev/null && pm2 save >/dev/null
+fi
+
 echo "✓ Deploy xong commit $COMMIT"
