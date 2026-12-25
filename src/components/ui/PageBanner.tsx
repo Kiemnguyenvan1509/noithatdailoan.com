@@ -36,9 +36,10 @@ export function Breadcrumb({ items, light }: { items: Crumb[]; light?: boolean }
 /** Banner đầu trang con: nền espresso → đen. */
 export function PageBanner({ title, subtitle, crumbs, children }: { title: string; subtitle?: string; crumbs: Crumb[]; children?: ReactNode }) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-espresso via-espresso to-ink text-white">
-      <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-yellow/10 blur-3xl" />
-      <div className="container-site relative py-10 md:py-14">
+    <section className="relative overflow-hidden bg-espresso text-white">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_20rem_at_90%_-20%,rgb(255_196_61/0.16),transparent_60%),linear-gradient(135deg,var(--color-espresso),var(--color-ink))]" />
+      <div className="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgb(255_255_255/0.06)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
+      <div className="container-site relative py-10 md:py-16">
         <Breadcrumb items={crumbs} light />
         <h1 className="mt-3 text-3xl text-white md:text-5xl">{title}</h1>
         {subtitle && <p className="mt-3 max-w-2xl text-beige/80">{subtitle}</p>}

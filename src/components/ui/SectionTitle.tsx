@@ -11,32 +11,30 @@ type Props = {
   className?: string;
 };
 
-/** Nhãn vàng viết hoa + tiêu đề đậm + gạch vàng – dùng cho mọi section. */
+/** Nhãn nhỏ (chấm vàng) + tiêu đề lớn + mô tả – dùng cho mọi section. */
 export function SectionTitle({ label, title, subtitle, align = "center", dark, action, className }: Props) {
   const center = align === "center";
   return (
     <div
       className={cn(
-        "mb-8 md:mb-10",
+        "mb-8 md:mb-12",
         action && !center && "flex flex-wrap items-end justify-between gap-4",
         className,
       )}
     >
       <div className={cn(center && "text-center")}>
-        {label && (
-          <p
-            className={cn(
-              "mb-2 text-xs font-bold tracking-[0.18em] uppercase",
-              dark ? "text-yellow" : "text-brown",
-            )}
-          >
-            {label}
-          </p>
-        )}
-        <h2 className={cn("text-2xl leading-tight md:text-4xl", dark && "text-white")}>{title}</h2>
-        <span className={cn("mt-3 block h-1 w-14 rounded-full bg-yellow", center && "mx-auto")} />
+        {label && <p className={cn("eyebrow mb-3", dark ? "text-yellow" : "text-brown")}>{label}</p>}
+        <h2
+          className={cn(
+            "text-[1.75rem] leading-[1.15] md:text-[2.5rem]",
+            center && "mx-auto max-w-3xl",
+            dark && "text-white",
+          )}
+        >
+          {title}
+        </h2>
         {subtitle && (
-          <p className={cn("mt-4 max-w-2xl text-[15px]", center && "mx-auto", dark ? "text-beige/80" : "text-body")}>
+          <p className={cn("mt-4 max-w-2xl text-[15px] md:text-base", center && "mx-auto", dark ? "text-beige/75" : "text-body")}>
             {subtitle}
           </p>
         )}

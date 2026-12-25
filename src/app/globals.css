@@ -17,11 +17,15 @@
   --color-line: #eadccb;
   --color-zalo: #0068ff;
 
-  --radius-card: 1rem;
-  --radius-xl2: 1.5rem;
+  --radius-card: 1.25rem;
+  --radius-xl2: 1.75rem;
 
-  --shadow-card: 0 4px 20px -6px rgb(62 36 23 / 0.15);
-  --shadow-card-hover: 0 14px 34px -10px rgb(62 36 23 / 0.28);
+  /* Bóng nhiều lớp, mềm – kiểu "nổi nhẹ" thay vì bóng đậm */
+  --shadow-card: 0 1px 2px rgb(62 36 23 / 0.04), 0 8px 24px -12px rgb(62 36 23 / 0.14);
+  --shadow-card-hover: 0 2px 4px rgb(62 36 23 / 0.05), 0 24px 48px -18px rgb(62 36 23 / 0.3);
+  --shadow-float: 0 20px 50px -20px rgb(20 20 20 / 0.45);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
   --animate-pulse-ring: pulse-ring 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 
@@ -44,15 +48,66 @@
   }
   body {
     @apply bg-cream text-body antialiased;
+    /* Chặn thanh cuộn ngang do phần tử trang trí/menu ẩn tràn mép */
+    overflow-x: clip;
   }
   h1,
   h2,
   h3,
   h4 {
     @apply text-ink font-extrabold tracking-tight;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-yellow;
   }
   ::selection {
     @apply bg-yellow text-ink;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Hiện dần khi cuộn tới (CSS thuần, trình duyệt cũ bỏ qua và hiện bình thường) */
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Nhãn nhỏ đầu section: chấm vàng + chữ viết hoa giãn */
+@utility eyebrow {
+  @apply inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase;
+  &::before {
+    content: "";
+    @apply size-1.5 rounded-full bg-yellow;
   }
 }
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Check, SlidersHorizontal } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Flame, LayoutGrid, SlidersHorizontal } from "lucide-react";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { Pagination } from "@/components/ui/Pagination";
 import { ButtonLink } from "@/components/ui/Button";
@@ -39,44 +39,102 @@ export function parseListingQuery(sp: Record<string, string | string[] | undefin
 }
 
 export function ProductListing({ basePath, tree, activeSlug, query, result }: Props) {
+  const allActive = !activeSlug && basePath === "/san-pham";
   const filters = (
     <div className="space-y-6">
-      <div>
-        <h2 className="mb-3 text-sm font-extrabold text-brown uppercase">Danh mục</h2>
-        <ul className="space-y-1 text-sm">
+      <nav aria-label="Danh mục sản phẩm">
+        <h2 className="eyebrow mb-3 text-brown">Danh mục</h2>
+        <ul className="space-y-0.5 text-[15px]">
           <li>
-            <Link href="/san-pham" className={catCls(!activeSlug && basePath === "/san-pham")}>
+            <Link href="/san-pham" aria-current={allActive ? "page" : undefined} className={catCls(allActive, true)}>
+              <span className={iconBox(allActive)}>
+                <LayoutGrid className="size-4" />
+              </span>
               Tất cả sản phẩm
             </Link>
           </li>
-          {tree.map((c) => (
-            <li key={c.id}>
-              <Link href={`/${c.slug}`} className={catCls(activeSlug === c.slug, true)}>
-                {c.name}
-              </Link>
-              {c.children.length > 0 && (
-                <ul className="mt-1 mb-2 ml-3 space-y-1 border-l border-line pl-3">
-                  {c.children.map((s) => (
-                    <li key={s.id}>
-                      <Link href={`/${s.slug}`} className={catCls(activeSlug === s.slug)}>
-                        {s.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-          <li className="pt-2">
-            <Link href="/khuyen-mai" className={catCls(basePath === "/khuyen-mai", true)}>
-              <span className="mr-1.5 rounded-full bg-yellow px-1.5 py-0.5 text-[10px] text-ink">HOT</span>
-              Đang khuyến mãi
-            </Link>
-          </li>
+          {tree.map((c) => {
+            const selfActive = activeSlug === c.slug;
+            const childActive = c.children.some((s) => s.slug === activeSlug);
+            if (c.children.length === 0) {
+              return (
+                <li key={c.id}>
+                  <Link href={`/${c.slug}`} aria-current={selfActive ? "page" : undefined} className={catCls(selfActive, true)}>
+                    <span className={dotCls(selfActive)} />
+                    {c.name}
+                  </Link>
+                </li>
+              );
+            }
+            // Nhóm có danh mục con: gập/mở bằng <details> (không cần JS), tự mở khi đang ở nhóm đó
+            return (
+              <li key={c.id}>
+                <details open={selfActive || childActive} className="group/cat">
+                  <summary className="flex cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden">
+                    <Link
+                      href={`/${c.slug}`}
+                      aria-current={selfActive ? "page" : undefined}
+                      className={cn(catCls(selfActive, true), "flex-1")}
+                    >
+                      <span className={dotCls(selfActive || childActive)} />
+                      {c.name}
+                      <span className={cn("ml-auto text-xs font-medium", selfActive ? "text-white/60" : "text-body/50")}>{c.children.length}</span>
+                    </Link>
+                    <span
+                      aria-hidden
+                      className="flex size-8 shrink-0 items-center justify-center rounded-lg text-body/60 transition hover:bg-beige hover:text-ink"
+                    >
+                      <ChevronDown className="size-4 transition-transform duration-200 group-open/cat:rotate-180" />
+                    </span>
+                  </summary>
+                  <ul className="relative mt-0.5 mb-1.5 ml-[18px] space-y-0.5 pl-4 before:absolute before:inset-y-1 before:left-0 before:w-px before:bg-line">
+                    {c.children.map((s) => {
+                      const active = activeSlug === s.slug;
+                      return (
+                        <li key={s.id}>
+                          <Link
+                            href={`/${s.slug}`}
+                            aria-current={active ? "page" : undefined}
+                            className={cn(
+                              "relative flex items-center rounded-lg px-3 py-2 text-sm transition-colors",
+                              active
+                                ? "bg-yellow-soft/70 font-bold text-espresso before:absolute before:top-1/2 before:-left-4 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-yellow"
+                                : "text-body hover:bg-cream hover:text-ink",
+                            )}
+                          >
+                            {s.name}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              </li>
+            );
+          })}
         </ul>
-      </div>
-      <div>
-        <h2 className="mb-3 text-sm font-extrabold text-brown uppercase">Chiều ngang</h2>
+        <Link
+          href="/khuyen-mai"
+          aria-current={basePath === "/khuyen-mai" ? "page" : undefined}
+          className={cn(
+            "group mt-4 flex items-center gap-3 rounded-2xl border p-3 transition-colors",
+            basePath === "/khuyen-mai"
+              ? "border-yellow bg-yellow"
+              : "border-yellow/50 bg-yellow-soft/50 hover:border-yellow hover:bg-yellow-soft",
+          )}
+        >
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-ink text-yellow">
+            <Flame className="size-4" />
+          </span>
+          <span className="flex-1">
+            <span className="block text-sm font-bold text-ink">Đang khuyến mãi</span>
+            <span className="block text-xs text-body">Xem các mẫu đang ưu đãi</span>
+          </span>
+          <ChevronRight className="size-4 text-ink transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      </nav>
+      <div className="border-t border-line pt-5">
+        <h2 className="eyebrow mb-3 text-brown">Chiều ngang</h2>
         <div className="flex flex-wrap gap-2">
           {WIDTH_BUCKETS.map((b) => {
             const active = query.width === b.key;
@@ -101,9 +159,9 @@ export function ProductListing({ basePath, tree, activeSlug, query, result }: Pr
   );
 
   return (
-    <div className="container-site grid gap-8 py-10 md:py-14 lg:grid-cols-[260px_1fr]">
+    <div className="container-site grid gap-8 py-10 md:py-14 lg:grid-cols-[272px_1fr]">
       {/* Bộ lọc: sidebar trên desktop, gập lại trên mobile */}
-      <aside className="hidden self-start rounded-card bg-white p-5 shadow-card lg:sticky lg:top-24 lg:block">{filters}</aside>
+      <aside className="hidden self-start rounded-card bg-white p-4 shadow-card ring-1 ring-line/60 lg:sticky lg:top-24 lg:block">{filters}</aside>
       <details className="group rounded-card bg-white shadow-card lg:hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-bold text-ink">
           <span className="flex items-center gap-2">
@@ -174,8 +232,21 @@ export function ProductListing({ basePath, tree, activeSlug, query, result }: Pr
 
 function catCls(active: boolean, bold = false) {
   return cn(
-    "flex items-center rounded-lg px-2 py-1.5 transition hover:bg-beige hover:text-ink",
+    "flex min-h-10 items-center gap-2.5 rounded-xl px-2.5 py-2 transition-colors",
     bold ? "font-semibold text-ink" : "text-body",
-    active && "bg-yellow-soft font-bold text-espresso",
+    active ? "bg-espresso font-bold text-white hover:bg-espresso" : "hover:bg-cream",
   );
+}
+
+/** Ô icon cho "Tất cả sản phẩm". */
+function iconBox(active: boolean) {
+  return cn(
+    "flex size-7 shrink-0 items-center justify-center rounded-lg",
+    active ? "bg-yellow text-ink" : "bg-beige text-brown",
+  );
+}
+
+/** Chấm tròn trước tên danh mục cấp 1: vàng khi đang ở danh mục/nhóm đó. */
+function dotCls(active: boolean) {
+  return cn("ml-2.5 mr-1 size-2 shrink-0 rounded-full transition-colors", active ? "bg-yellow" : "bg-line");
 }

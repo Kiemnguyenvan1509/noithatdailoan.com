@@ -49,7 +49,7 @@ export function Header() {
         scrolled ? "bg-white/90 shadow-[0_6px_24px_-12px_rgb(62_36_23/0.35)] backdrop-blur-md" : "bg-cream",
       )}
     >
-      <div className="container-site flex h-16 items-center gap-4 md:h-[72px]">
+      <div className="container-site relative flex h-16 items-center gap-4 md:h-[72px]">
         <Logo />
 
         {/* Menu desktop */}
@@ -58,7 +58,7 @@ export function Header() {
             "mega" in item ? (
               <div
                 key={item.href}
-                className="relative flex h-full items-center"
+                className="flex h-full items-center"
                 onMouseEnter={() => setMegaOpen(true)}
                 onMouseLeave={() => setMegaOpen(false)}
               >
@@ -140,7 +140,8 @@ function MegaMenu({ open }: { open: boolean }) {
   return (
     <div
       className={cn(
-        "absolute top-full left-0 w-[760px] pt-2 transition-all duration-200",
+        // Canh giữa theo khung header (không theo mục menu) để không tràn mép phải ở màn 1024–1240px
+        "absolute top-full left-1/2 w-[min(800px,100%)] -translate-x-1/2 pt-2 transition-all duration-200",
         open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0",
       )}
     >

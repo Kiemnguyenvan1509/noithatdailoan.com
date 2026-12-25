@@ -87,7 +87,15 @@ export async function Footer() {
       </div>
       <div className="border-t border-white/10">
         <p className="container-site py-5 text-center text-xs text-beige/50">
-          © <CopyrightYear /> {site.name}. All rights reserved.
+          © <CopyrightYear /> {site.name}. Design by{" "}
+          <a
+            href="https://zalo.me/0817448123"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-beige/70 underline-offset-2 transition-colors hover:text-yellow hover:underline"
+          >
+            BAPAGENCY
+          </a>
         </p>
       </div>
     </footer>
