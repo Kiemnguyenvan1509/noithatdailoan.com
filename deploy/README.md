@@ -7,7 +7,7 @@
 >   Kiểm tra/reload: `/www/server/nginx/sbin/nginx -t -c /www/server/nginx/conf/nginx.conf && /www/server/nginx/sbin/nginx -s reload -c /www/server/nginx/conf/nginx.conf`
 > - IP `157.10.200.113` thuộc site miratylia.com (tự chuyển hướng) → bản chạy thử dùng tên tạm **http://huyhoa.157.10.200.113.sslip.io**.
 > - Database: `DATABASE_URL` qua pooler **6643** (transaction), `DIRECT_URL` qua **5442** (session, cho migration), tenant `sbshared`.
-> - Sao lưu: `/usr/local/bin/huyhoa-backup`, cron `/etc/cron.d/huyhoa-backup` (2:30 sáng).
+> - Sao lưu: `/usr/local/bin/huyhoa-backup` → `/www/backup/huyhoa` (giữ 14 ngày). Lịch chạy: **aaPanel → Cron → "Sao lưu Huy Hoa (database + ảnh)"**, 2:30 mỗi ngày (xem log, chạy tay ngay tại đó). Từ 30/12/2026 không còn dùng `/etc/cron.d/huyhoa-backup`.
 > - **Nginx cache:** aaPanel bật `proxy_cache cache_one` chung cho mọi site (`/www/server/nginx/conf/proxy.conf`). Site huyhoa phải có `proxy_cache off;` trong khối `server` (đã thêm vào vhost sslip ngày 25/12/2026 và vào các file mẫu trong `nginx/`), nếu không sau mỗi lần deploy Nginx vẫn trả HTML cũ trỏ tới CSS/JS đã bị xoá.
 > - **Khi có tên miền:** thêm site trong aaPanel (Website → Add site → kiểu Proxy tới `http://127.0.0.1:3005`) hoặc sửa `server_name` trong file trên, xin SSL bằng nút SSL của aaPanel, rồi đổi `NEXT_PUBLIC_SITE_URL`/`SITE_NOINDEX` trong `shared/.env` và chạy lại `deploy.sh`.
 > - **Deploy các lần sau:** tự động – **push lên `main` là web tự cập nhật** (webhook, xem dưới). Chạy tay khi cần: `sudo -u huyhoa bash /www/wwwroot/huyhoa/app/deploy/auto-deploy.sh`
