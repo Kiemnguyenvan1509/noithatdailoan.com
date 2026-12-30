@@ -41,6 +41,14 @@ npx prisma migrate deploy
 echo "==> Build"
 npm run build
 
+# Web đang chạy không cần công cụ build (TypeScript, ESLint, Tailwind, Prisma CLI…): bỏ đi
+# cho nhẹ (~350MB mỗi release). Bản SWC cho Alpine (musl) cũng thừa vì VPS chạy Ubuntu (glibc).
+# Nếu thiếu thứ gì để chạy, bước "Kiểm tra web" bên dưới sẽ phát hiện và tự quay lại bản trước.
+echo "==> Bỏ thư viện chỉ dùng lúc build"
+npm prune --omit=dev --no-audit --no-fund
+rm -rf node_modules/@next/swc-linux-x64-musl
+du -sh node_modules
+
 PREV=$(readlink -f "$BASE/app" 2>/dev/null || true)
 echo "==> Chuyển sang release mới"
 ln -sfn "$REL" "$BASE/app.tmp" && mv -Tf "$BASE/app.tmp" "$BASE/app"
