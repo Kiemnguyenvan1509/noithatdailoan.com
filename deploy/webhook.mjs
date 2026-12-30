@@ -4,16 +4,19 @@
 // Chỉ dùng thư viện có sẵn của Node, chạy bằng PM2 (app "huyhoa-webhook") dưới user huyhoa.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { spawn } from "node:child_process";
-import { openSync } from "node:fs";
+import { openSync, readFileSync } from "node:fs";
 import http from "node:http";
+import { parseEnv } from "node:util";
 
 const BASE = "/www/wwwroot/huyhoa";
 const PORT = 3006;
 const BRANCH = "main";
 const MAX_BODY = 1024 * 1024;
 
-process.loadEnvFile(`${BASE}/shared/.env`);
-const SECRET = process.env.WEBHOOK_SECRET ?? "";
+// Chỉ lấy WEBHOOK_SECRET – KHÔNG nạp cả .env vào process.env: tiến trình deploy được tạo từ đây
+// sẽ thừa hưởng biến môi trường, và Next.js ưu tiên biến môi trường hơn file .env, nên giá trị cũ
+// (vd. SITE_NOINDEX, NEXT_PUBLIC_SITE_URL) sẽ kẹt lại sau khi đã sửa .env.
+const SECRET = parseEnv(readFileSync(`${BASE}/shared/.env`, "utf8")).WEBHOOK_SECRET ?? "";
 if (SECRET.length < 20) {
   console.error("Thiếu WEBHOOK_SECRET (ít nhất 20 ký tự) trong shared/.env");
   process.exit(1);

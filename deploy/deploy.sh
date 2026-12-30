@@ -32,6 +32,11 @@ rsync -a --delete --exclude /.git --exclude /node_modules --exclude /.next --exc
 ln -sfn "$BASE/shared/.env" "$REL/.env"
 
 cd "$REL"
+
+# Bỏ các biến đã có trong shared/.env khỏi môi trường hiện tại, để Next.js (lúc build) và PM2
+# (lúc reload --update-env) luôn đọc giá trị MỚI NHẤT từ file .env thay vì giá trị cũ bị kẹt lại.
+for k in $(grep -oE '^[A-Za-z_][A-Za-z0-9_]*=' "$BASE/shared/.env" | tr -d '='); do unset "$k"; done
+
 echo "==> Cài thư viện"
 npm ci --no-audit --no-fund
 
