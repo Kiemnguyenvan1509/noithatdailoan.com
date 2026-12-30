@@ -4,7 +4,7 @@ import { db } from "./db";
 import { TAGS } from "./queries";
 import { site } from "@/config/site";
 
-/** Địa chỉ tuyệt đối (https://noithatnhuadailoan.com/...) – dùng cho sitemap, JSON-LD, Open Graph. */
+/** Địa chỉ tuyệt đối (https://noithatnhuahuyhoa.com/...) – dùng cho sitemap, JSON-LD, Open Graph. */
 export const absUrl = (path: string) => new URL(path, site.url).toString();
 
 /** JSON-LD an toàn: thoát ký tự "<" để nội dung không thể đóng thẻ <script>. */

@@ -127,7 +127,7 @@ Trong `/www/wwwroot/huyhoa/shared/.env` đổi:
 NEXT_PUBLIC_SITE_URL="https://ten-mien-cua-ban.com"
 SITE_NOINDEX="false"
 ```
-Nếu tên miền **không phải** `noithatnhuadailoan.com`, thay tên miền trong `deploy/nginx/huyhoa.conf` và các lệnh certbot bên dưới.
+Tên miền chính thức: `noithatnhuahuyhoa.com` (đăng ký tại P.A Việt Nam ngày 30/12/2026). Web cũ vẫn là `noithatnhuadailoan.com`.
 
 ### 6. Nginx (HTTP tạm) + chứng chỉ HTTPS
 ```bash
@@ -138,7 +138,7 @@ sudo nginx -t && sudo systemctl reload nginx
 *(Nếu cổng 80/443 đang do chương trình khác giữ – ví dụ Kong của Supabase – xem mục "Sự cố" bên dưới.)*
 
 ### 7. Đổi DNS tên miền
-Tại nơi quản lý tên miền `noithatnhuadailoan.com`:
+Tại nơi quản lý tên miền `noithatnhuahuyhoa.com`:
 | Loại | Tên | Giá trị |
 |---|---|---|
 | A | `@` | `157.10.200.113` |
@@ -146,12 +146,12 @@ Tại nơi quản lý tên miền `noithatnhuadailoan.com`:
 
 Xoá các bản ghi A/AAAA/CNAME cũ trỏ về hosting cũ. Đợi DNS cập nhật (thường 5–30 phút):
 ```bash
-dig +short noithatnhuadailoan.com
+dig +short noithatnhuahuyhoa.com
 ```
 
 ### 8. Cấp HTTPS, bật cấu hình đầy đủ, deploy lại
 ```bash
-sudo certbot certonly --webroot -w /var/www/certbot -d noithatnhuadailoan.com -d www.noithatnhuadailoan.com --agree-tos -m EMAIL_CUA_BAN --no-eff-email
+sudo certbot certonly --webroot -w /var/www/certbot -d noithatnhuahuyhoa.com -d www.noithatnhuahuyhoa.com --agree-tos -m EMAIL_CUA_BAN --no-eff-email
 sudo cp /www/wwwroot/huyhoa/app/deploy/nginx/huyhoa.conf /etc/nginx/sites-available/huyhoa.conf
 sudo nginx -t && sudo systemctl reload nginx
 # Build lại để sitemap, canonical, ảnh chia sẻ dùng địa chỉ https mới
@@ -172,8 +172,8 @@ sudo /usr/local/bin/huyhoa-backup && ls -lh /www/backup/huyhoa
 > Nên tải bản sao lưu về máy khác định kỳ (ví dụ mỗi tuần) – sao lưu nằm cùng VPS sẽ mất nếu VPS hỏng.
 
 ### 10. Sau khi web chạy
-- Mở https://noithatnhuadailoan.com/admin – đăng nhập bằng tài khoản ở bước 5, vào **Cài đặt chung** kiểm tra hotline/Zalo/Facebook/Google Maps.
-- Google Search Console: thêm tên miền, gửi `https://noithatnhuadailoan.com/sitemap.xml`.
+- Mở https://noithatnhuahuyhoa.com/admin – đăng nhập bằng tài khoản ở bước 5, vào **Cài đặt chung** kiểm tra hotline/Zalo/Facebook/Google Maps.
+- Google Search Console: thêm tên miền, gửi `https://noithatnhuahuyhoa.com/sitemap.xml`.
 - Google Business Profile: cập nhật link website.
 
 ---
